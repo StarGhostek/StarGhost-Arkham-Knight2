@@ -112,21 +112,30 @@ class GameEngine {
   }
 
   _initPostProcessing() {
-    // Custom post-processing using render targets
+    // Simple render target for post-processing (compatible format)
     this.renderTarget1 = new THREE.WebGLRenderTarget(
       window.innerWidth, window.innerHeight,
-      { type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter }
+      {
+        format: THREE.RGBAFormat,
+        type: THREE.UnsignedByteType,
+        minFilter: THREE.LinearFilter,
+        magFilter: THREE.LinearFilter,
+      }
     );
     
-    // Bloom setup
+    // Bloom targets with lower resolution
+    const bw = Math.floor(window.innerWidth / 4);
+    const bh = Math.floor(window.innerHeight / 4);
+    
     this.bloomTarget = new THREE.WebGLRenderTarget(
-      window.innerWidth / 2, window.innerHeight / 2,
-      { type: THREE.HalfFloatType }
+      bw, bh,
+      { format: THREE.RGBAFormat, type: THREE.UnsignedByteType }
     );
     
-    // Composite quad for post-processing
-    this.postScene = new THREE.Scene();
-    this.postCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+    this.blurTarget = new THREE.WebGLRenderTarget(
+      bw, bh,
+      { format: THREE.RGBAFormat, type: THREE.UnsignedByteType }
+    );
     
     this.compositeMaterial = new THREE.ShaderMaterial({
       uniforms: {
