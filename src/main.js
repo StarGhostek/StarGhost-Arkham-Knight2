@@ -80,6 +80,8 @@ async function main() {
     await new Promise(r => setTimeout(r, 500));
     document.getElementById('loading-screen').classList.add('hidden');
     document.getElementById('start-screen').style.display = 'flex';
+
+    console.log('%c🦇 Gotham Knight initialized successfully', 'color: #f5a623; font-size: 16px; font-weight: bold;');
     
     // Start button handler
     document.getElementById('start-btn').addEventListener('click', () => {
@@ -103,7 +105,11 @@ async function main() {
     
   } catch (error) {
     console.error('Failed to initialize game:', error);
-    document.getElementById('loading-text').textContent = 'Error: ' + error.message;
+    const errText = document.getElementById('error-text');
+    const errScreen = document.getElementById('error-screen');
+    if (errText) errText.textContent = 'Failed to initialize: ' + error.message;
+    if (errScreen) errScreen.style.display = 'flex';
+    if (errText) document.getElementById('loading-screen').style.display = 'none';
   }
 }
 

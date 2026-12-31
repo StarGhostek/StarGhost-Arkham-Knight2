@@ -75,23 +75,26 @@ class ThirdPersonCamera {
     // Camera collision raycast - check if something is between target and camera
     const camRay = new THREE.Raycaster(targetPos, desiredDir.clone().negate());
     camRay.far = this.distance;
-    const city = this.engine.getSystem ? this.engine.getSystem('CityGenerator') : 
-                 this.engine.systems.find(s => s.constructor.name === 'CityGenerator');
     
-    if (city && city.colliders) {
-      for (const c of city.colliders) {
-        if (c.type === 'prop') continue; // Skip small props
-        // Simple AABB vs ray check
-        const box = new THREE.Box3(c.min, c.max);
-        const ray = new THREE.Ray(targetPos, desiredDir.clone().negate());
-        const hitPoint = new THREE.Vector3();
-        if (ray.intersectBox(box, hitPoint)) {
-          const hitDist = targetPos.distanceTo(hitPoint);
-          if (hitDist < effectiveDistance) {
-            effectiveDistance = Math.max(this.minDistance, hitDist - 1);
+    try {
+      const city = this.engine.systems.find(s => s.constructor && s.constructor.name === 'CityGenerator');
+      if (city && city.colliders) {
+        for (const c of city.colliders) {
+          if (c.type === 'prop') continue; // Skip small props
+          // Simple AABB vs ray check
+          const box = new THREE.Box3(c.min.clone(), c.max.clone());
+          const ray = new THREE.Ray(targetPos, desiredDir.clone().negate());
+          const hitPoint = new THREE.Vector3();
+          if (ray.intersectBox(box, hitPoint)) {
+            const hitDist = targetPos.distanceTo(hitPoint);
+            if (hitDist < effectiveDistance) {
+              effectiveDistance = Math.max(this.minDistance, hitDist - 1);
+            }
           }
         }
       }
+    } catch(e) {
+      // Silently continue if collision check fails
     }
 
     const desiredPos = new THREE.Vector3(
