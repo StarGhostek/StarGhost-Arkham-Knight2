@@ -1,0 +1,15 @@
+{
+  "name": "starghost-arkham-knight2",
+  "version": "1.0.0",
+  "description": "AAA-quality open-world superhero game inspired by Batman: Arkham Knight",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "three": "^0.171.0",
+    "vite": "^6.3.5"
+  }
+}
