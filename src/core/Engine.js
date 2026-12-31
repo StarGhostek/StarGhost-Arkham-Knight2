@@ -136,7 +136,11 @@ class GameEngine {
       bw, bh,
       { format: THREE.RGBAFormat, type: THREE.UnsignedByteType }
     );
-    
+
+    // Post-processing scene and camera
+    this.postScene = new THREE.Scene();
+    this.postCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+
     this.compositeMaterial = new THREE.ShaderMaterial({
       uniforms: {
         tDiffuse: { value: null },
@@ -248,11 +252,6 @@ class GameEngine {
         }
       `
     });
-
-    this.blurTarget = new THREE.WebGLRenderTarget(
-      window.innerWidth / 2, window.innerHeight / 2,
-      { type: THREE.HalfFloatType }
-    );
   }
 
   _updateLoading(progress, text) {
